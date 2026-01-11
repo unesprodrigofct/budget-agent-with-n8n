@@ -1,0 +1,200 @@
+{
+  "name": "Chat Budget Collector - Home Renovation",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "none",
+        "path": "chat/budget",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "chat_trigger",
+      "name": "Chat Trigger",
+      "type": "n8n-nodes-base.chatTrigger",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "chat-budget-collector"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Manage session using workflow staticData\nconst message = $input.all()[0].json;\nconst sessionId = message.sessionId || 'default';\nconst userMessage = (message.text || '').trim();\n\n// Initialize staticData if it doesn't exist\nif (!$workflow.staticData.sessions) {\n  $workflow.staticData.sessions = {};\n}\n\n// Load or create session\nlet session = $workflow.staticData.sessions[sessionId];\n\nif (!session) {\n  // New session - start conversation\n  session = {\n    step: 'project_title',\n    data: {}\n  };\n  $workflow.staticData.sessions[sessionId] = session;\n  \n  return {\n    sessionId: sessionId,\n    message: '👋 Hello! I will help you create a home renovation budget.\\n\\nTo start, what is the title of your project?\\n(Example: Kitchen Renovation, Bathroom Remodel, etc.)',\n    continue: false\n  };\n}\n\n// Process response based on current step\nswitch (session.step) {\n  case 'project_title':\n    if (!userMessage) {\n      return {\n        sessionId: sessionId,\n        message: 'Please enter the project title.',\n        continue: false\n      };\n    }\n    session.data.projectTitle = userMessage;\n    session.step = 'rooms';\n    return {\n      sessionId: sessionId,\n      message: 'Perfect! Now, which rooms do you want to renovate?\\n\\nYou can choose multiple. Enter the numbers separated by commas:\\n\\n1. Living Room\\n2. Bedroom(s)\\n3. Kitchen\\n4. Bathroom(s)\\n5. Other\\n\\nExample: 1,3,4',\n      continue: false\n    };\n    \n  case 'rooms':\n    const roomMap = {'1': 'Living Room', '2': 'Bedroom(s)', '3': 'Kitchen', '4': 'Bathroom(s)', '5': 'Other'};\n    const selectedRooms = userMessage.split(',').map(r => r.trim()).filter(r => roomMap[r]).map(r => roomMap[r]);\n    if (selectedRooms.length === 0) {\n      return {\n        sessionId: sessionId,\n        message: '❌ Please select at least one room. Enter numbers separated by commas (e.g., 1,3,4)',\n        continue: false\n      };\n    }\n    session.data.rooms = selectedRooms;\n    session.step = 'work_types';\n    return {\n      sessionId: sessionId,\n      message: 'Great! What types of work do you need?\\n\\nEnter numbers separated by commas:\\n\\n1. Painting\\n2. Flooring\\n3. Plumbing\\n4. Electrical\\n5. Cabinets / Shelving\\n6. Countertops\\n7. Lighting\\n8. Fixtures (sink, faucet, toilet)\\n9. Other\\n\\nExample: 1,2,7',\n      continue: false\n    };\n    \n  case 'work_types':\n    const workMap = {\n      '1': 'Painting',\n      '2': 'Flooring',\n      '3': 'Plumbing',\n      '4': 'Electrical',\n      '5': 'Cabinets / Shelving',\n      '6': 'Countertops',\n      '7': 'Lighting',\n      '8': 'Fixtures (sink, faucet, toilet)',\n      '9': 'Other'\n    };\n    const selectedWorks = userMessage.split(',').map(w => w.trim()).filter(w => workMap[w]).map(w => workMap[w]);\n    if (selectedWorks.length === 0) {\n      return {\n        sessionId: sessionId,\n        message: '❌ Please select at least one type of work. Enter numbers separated by commas (e.g., 1,2,7)',\n        continue: false\n      };\n    }\n    session.data.workTypes = selectedWorks;\n    session.step = 'quality';\n    return {\n      sessionId: sessionId,\n      message: 'What quality level do you prefer?\\n\\n1. Standard - Medium price\\n2. Premium - High price\\n3. Eco-Friendly - High price, sustainable materials\\n\\nEnter the number:',\n      continue: false\n    };\n    \n  case 'quality':\n    const qualityMap = {'1': 'standard', '2': 'premium', '3': 'eco_friendly'};\n    if (!qualityMap[userMessage]) {\n      return {\n        sessionId: sessionId,\n        message: '❌ Please choose 1, 2, or 3',\n        continue: false\n      };\n    }\n    session.data.quality = qualityMap[userMessage];\n    session.step = 'timeline';\n    return {\n      sessionId: sessionId,\n      message: 'What is the desired completion timeline?\\n\\n1. Less than 1 week (urgent - +50% cost)\\n2. 1 to 2 weeks (fast - +20% cost)\\n3. 2 to 4 weeks (normal)\\n4. Flexible (no rush - 10% discount)\\n\\nEnter the number:',\n      continue: false\n    };\n    \n  case 'timeline':\n    const timelineMap = {'1': 'less_than_1_week', '2': '1_to_2_weeks', '3': '2_to_4_weeks', '4': 'flexible'};\n    if (!timelineMap[userMessage]) {\n      return {\n        sessionId: sessionId,\n        message: '❌ Please choose 1, 2, 3, or 4',\n        continue: false\n      };\n    }\n    session.data.timeline = timelineMap[userMessage];\n    session.step = 'name';\n    return {\n      sessionId: sessionId,\n      message: 'What is your full name?',\n      continue: false\n    };\n    \n  case 'name':\n    session.data.name = userMessage;\n    session.step = 'email';\n    return {\n      sessionId: sessionId,\n      message: 'What is your email address?',\n      continue: false\n    };\n    \n  case 'email':\n    const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n    if (!emailRegex.test(userMessage)) {\n      return {\n        sessionId: sessionId,\n        message: '❌ Please enter a valid email address',\n        continue: false\n      };\n    }\n    session.data.email = userMessage;\n    session.step = 'phone';\n    return {\n      sessionId: sessionId,\n      message: 'What is your phone number? (optional - type \"skip\" to skip)',\n      continue: false\n    };\n    \n  case 'phone':\n    if (userMessage.toLowerCase() !== 'skip' && userMessage.toLowerCase() !== 'pular') {\n      session.data.phone = userMessage;\n    }\n    session.step = 'notes';\n    return {\n      sessionId: sessionId,\n      message: 'Any additional notes? (optional - type \"skip\" to skip)',\n      continue: false\n    };\n    \n  case 'notes':\n    if (userMessage.toLowerCase() !== 'skip' && userMessage.toLowerCase() !== 'pular') {\n      session.data.additionalNotes = userMessage;\n    }\n    session.step = 'complete';\n    return {\n      sessionId: sessionId,\n      message: '✅ Thank you! I am processing your budget...',\n      continue: true,\n      formData: session.data\n    };\n    \n  default:\n    return {\n      sessionId: sessionId,\n      message: '👋 Hello! I will help you create a home renovation budget.',\n      continue: false\n    };\n}"
+      },
+      "id": "process_chat",
+      "name": "Process Chat Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "check_ready",
+              "leftValue": "={{ $json.continue }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check_complete",
+      "name": "Check if Complete",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare payload for API\nconst formData = $('Process Chat Message').first().json.formData;\n\n// Validate required fields\nif (!formData.projectTitle || !formData.rooms || !formData.workTypes || \n    !formData.quality || !formData.timeline || !formData.name || !formData.email) {\n  return {\n    error: 'Incomplete data'\n  };\n}\n\n// Prepare payload\nconst payload = {\n  projectTitle: formData.projectTitle,\n  rooms: formData.rooms,\n  workTypes: formData.workTypes,\n  quality: formData.quality,\n  timeline: formData.timeline,\n  name: formData.name,\n  email: formData.email,\n  phone: formData.phone || null,\n  additionalNotes: formData.additionalNotes || null,\n  submittedAt: new Date().toISOString()\n};\n\nreturn payload;"
+      },
+      "id": "prepare_api_payload",
+      "name": "Prepare API Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5000/webhook/home-renovation",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "call_api",
+      "name": "Call Budget API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1050, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process API response and format budget\nconst apiResponse = $input.all()[0].json;\n\nif (apiResponse.error) {\n  return {\n    message: `❌ Error processing budget: ${apiResponse.error}`\n  };\n}\n\nif (!apiResponse.budget) {\n  return {\n    message: `✅ ${apiResponse.message || 'Budget received successfully!'}`\n  };\n}\n\nconst budget = apiResponse.budget;\n\n// Format message\nlet message = `🏠 *Home Renovation Budget Generated!*\\n\\n`;\nmessage += `*Project:* ${budget.project_title}\\n`;\nmessage += `*ID:* ${budget.budget_id}\\n`;\nmessage += `*Quality:* ${budget.quality_level}\\n`;\nmessage += `*Duration:* ${budget.estimated_duration_days} days\\n\\n`;\n\nmessage += `*Items:*\\n`;\nbudget.line_items.forEach((item, i) => {\n  message += `${i+1}. ${item.description} - $${item.total.toFixed(2)}\\n`;\n});\n\nmessage += `\\n*Summary:*\\n`;\nmessage += `Subtotal: $${budget.subtotal.toFixed(2)}\\n`;\nmessage += `Tax (15%): $${budget.tax.toFixed(2)}\\n`;\nmessage += `*TOTAL: $${budget.total.toFixed(2)}*\\n\\n`;\n\nif (budget.available_dates && budget.available_dates.length > 0) {\n  message += `*Available Dates:*\\n`;\n  budget.available_dates.forEach((date, i) => {\n    const start = new Date(date.start_date).toLocaleDateString('en-US');\n    const end = new Date(date.end_date).toLocaleDateString('en-US');\n    message += `${i+1}. ${start} to ${end}\\n`;\n  });\n}\n\nif (budget.expires_at) {\n  const expires = new Date(budget.expires_at).toLocaleDateString('en-US');\n  message += `\\n*Valid until:* ${expires}`;\n}\n\n// Clear session after success\nconst sessionId = $('Process Chat Message').first().json.sessionId;\nif ($workflow.staticData.sessions && $workflow.staticData.sessions[sessionId]) {\n  delete $workflow.staticData.sessions[sessionId];\n}\n\nreturn { message };"
+      },
+      "id": "process_api_response",
+      "name": "Process API Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1250, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"message\": $json.message } }}"
+      },
+      "id": "send_final_response",
+      "name": "Send Final Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1450, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"message\": $json.message } }}"
+      },
+      "id": "send_continuing_response",
+      "name": "Send Continuing Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [650, 400]
+    }
+  ],
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process Chat Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Chat Message": {
+      "main": [
+        [
+          {
+            "node": "Check if Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Complete": {
+      "main": [
+        [
+          {
+            "node": "Prepare API Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Continuing Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare API Payload": {
+      "main": [
+        [
+          {
+            "node": "Call Budget API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Budget API": {
+      "main": [
+        [
+          {
+            "node": "Process API Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process API Response": {
+      "main": [
+        [
+          {
+            "node": "Send Final Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": {},
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2024-11-08T23:45:00.000Z",
+  "versionId": "1"
+}
+

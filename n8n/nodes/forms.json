@@ -1,0 +1,151 @@
+{
+  "name": "Project Budget Estimation Form",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Project Budget Estimation Form",
+        "formDescription": "Fill out the form below to receive an estimated project budget.",
+        "formFields": [
+          {
+            "fieldLabel": "What is your name?",
+            "fieldType": "text",
+            "required": true,
+            "fieldKey": "name"
+          },
+          {
+            "fieldLabel": "What is your email address?",
+            "fieldType": "email",
+            "required": true,
+            "fieldKey": "email"
+          },
+          {
+            "fieldLabel": "Company name (optional)",
+            "fieldType": "text",
+            "required": false,
+            "fieldKey": "company"
+          },
+          {
+            "fieldLabel": "What type of project do you want to build?",
+            "fieldType": "dropdown",
+            "required": true,
+            "fieldKey": "project_type",
+            "options": [
+              { "option": "Internal tool" },
+              { "option": "Automation" },
+              { "option": "Data pipeline" },
+              { "option": "AI application" },
+              { "option": "Dashboard" },
+              { "option": "Other" }
+            ]
+          },
+          {
+            "fieldLabel": "Briefly describe your project goal.",
+            "fieldType": "textarea",
+            "required": true,
+            "fieldKey": "project_description"
+          },
+          {
+            "fieldLabel": "How complex is the project?",
+            "fieldType": "dropdown",
+            "required": true,
+            "fieldKey": "complexity_level",
+            "options": [
+              { "option": "Very simple" },
+              { "option": "Simple" },
+              { "option": "Medium" },
+              { "option": "Complex" },
+              { "option": "Very complex" }
+            ]
+          },
+          {
+            "fieldLabel": "Do you already have clear requirements defined?",
+            "fieldType": "dropdown",
+            "required": true,
+            "fieldKey": "requirements_clarity",
+            "options": [
+              { "option": "Yes, very clear" },
+              { "option": "Partially defined" },
+              { "option": "No, I need help defining them" }
+            ]
+          },
+          {
+            "fieldLabel": "How many systems or APIs need to be integrated?",
+            "fieldType": "dropdown",
+            "required": true,
+            "fieldKey": "number_of_integrations",
+            "options": [
+              { "option": "None" },
+              { "option": "1–2" },
+              { "option": "3–5" },
+              { "option": "More than 5" }
+            ]
+          },
+          {
+            "fieldLabel": "Will the project handle sensitive or personal data?",
+            "fieldType": "checkbox",
+            "required": true,
+            "fieldKey": "sensitive_data"
+          },
+          {
+            "fieldLabel": "Does the project involve automation workflows (e.g. n8n, Zapier)?",
+            "fieldType": "checkbox",
+            "required": true,
+            "fieldKey": "uses_automation"
+          },
+          {
+            "fieldLabel": "Does the project involve AI or machine learning?",
+            "fieldType": "dropdown",
+            "required": true,
+            "fieldKey": "uses_ai",
+            "options": [
+              { "option": "No" },
+              { "option": "Yes, using existing APIs" },
+              { "option": "Yes, custom models" }
+            ]
+          },
+          {
+            "fieldLabel": "When do you expect the project to start?",
+            "fieldType": "date",
+            "required": false,
+            "fieldKey": "start_date"
+          },
+          {
+            "fieldLabel": "Desired timeline for delivery",
+            "fieldType": "dropdown",
+            "required": true,
+            "fieldKey": "timeline",
+            "options": [
+              { "option": "ASAP" },
+              { "option": "1–2 weeks" },
+              { "option": "1 month" },
+              { "option": "More than 1 month" }
+            ]
+          },
+          {
+            "fieldLabel": "Do you have a budget range in mind?",
+            "fieldType": "dropdown",
+            "required": true,
+            "fieldKey": "budget_range",
+            "options": [
+              { "option": "Under $1,000" },
+              { "option": "$1,000 – $3,000" },
+              { "option": "$3,000 – $6,000" },
+              { "option": "$6,000+" }
+            ]
+          },
+          {
+            "fieldLabel": "Any additional notes or constraints?",
+            "fieldType": "textarea",
+            "required": false,
+            "fieldKey": "additional_notes"
+          }
+        ]
+      },
+      "name": "Budget Estimation Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 1,
+      "position": [300, 300]
+    }
+  ],
+  "connections": {}
+}

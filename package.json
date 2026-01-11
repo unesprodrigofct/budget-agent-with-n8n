@@ -1,0 +1,23 @@
+{
+  "name": "budget-agent-with-n8n",
+  "version": "1.0.0",
+  "description": "An open-source AI assistant for estimating construction and renovation project costs. Built with a local LLM and automated workflows using n8n.",
+  "main": "index.js",
+  "scripts": {
+    "start": "n8n start",
+    "start:docker": "docker-compose up -d"
+  },
+  "keywords": [
+    "n8n",
+    "ai",
+    "construction",
+    "budget",
+    "workflow"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "n8n": "^1.0.0"
+  }
+}
+

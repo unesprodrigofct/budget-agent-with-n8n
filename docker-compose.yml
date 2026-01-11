@@ -1,0 +1,58 @@
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: budget-agent-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+  
+  n8n:
+    image: n8nio/n8n
+    container_name: budget-agent-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=admin
+      - N8N_BASIC_AUTH_PASSWORD=admin
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/data/workflows
+    depends_on:
+      - ollama
+  
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: budget-agent-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - APP_ENV=production
+    env_file:
+      - .env
+    depends_on:
+      - n8n
+      - ollama
+    volumes:
+      - ./src:/app/src
+
+volumes:
+  n8n_data:
+  ollama_data:
