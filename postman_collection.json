@@ -1,0 +1,319 @@
+{
+  "info": {
+    "_postman_id": "budget-agent-api-collection",
+    "name": "Budget Agent API",
+    "description": "Complete API testing collection for Budget Agent with n8n Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Check API health status"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Budget Estimation API",
+      "item": [
+        {
+          "name": "Estimate Budget - Web App (Small)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_type\": \"web_app\",\n  \"project_scope\": \"small\",\n  \"team_size\": 2,\n  \"urgency\": \"normal\",\n  \"has_integrations\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/budget/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "budget", "estimate"]
+            },
+            "description": "Calculate budget for a small web app with no integrations"
+          },
+          "response": []
+        },
+        {
+          "name": "Estimate Budget - Mobile App (Large)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_type\": \"mobile_app\",\n  \"project_scope\": \"large\",\n  \"team_size\": 6,\n  \"urgency\": \"high\",\n  \"has_integrations\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/budget/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "budget", "estimate"]
+            },
+            "description": "Calculate budget for a large mobile app with integrations and high urgency"
+          },
+          "response": []
+        },
+        {
+          "name": "Estimate Budget - Data Project (Medium)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_type\": \"data_project\",\n  \"project_scope\": \"medium\",\n  \"team_size\": 4,\n  \"urgency\": \"normal\",\n  \"has_integrations\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/budget/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "budget", "estimate"]
+            },
+            "description": "Calculate budget for a medium-sized data project"
+          },
+          "response": []
+        },
+        {
+          "name": "Estimate Budget - Automation (Small)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_type\": \"automation\",\n  \"project_scope\": \"small\",\n  \"team_size\": 2,\n  \"urgency\": \"low\",\n  \"has_integrations\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/budget/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "budget", "estimate"]
+            },
+            "description": "Calculate budget for a small automation project"
+          },
+          "response": []
+        },
+        {
+          "name": "Estimate Budget - AI App (Large)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_type\": \"ai_app\",\n  \"project_scope\": \"large\",\n  \"team_size\": 6,\n  \"urgency\": \"high\",\n  \"has_integrations\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/budget/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "budget", "estimate"]
+            },
+            "description": "Calculate budget for a large AI application"
+          },
+          "response": []
+        },
+        {
+          "name": "Error Test - Invalid Project Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_type\": \"invalid_type\",\n  \"project_scope\": \"small\",\n  \"team_size\": 2,\n  \"urgency\": \"normal\",\n  \"has_integrations\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/budget/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "budget", "estimate"]
+            },
+            "description": "Test error handling with invalid project type"
+          },
+          "response": []
+        },
+        {
+          "name": "Error Test - Invalid Scope",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_type\": \"web_app\",\n  \"project_scope\": \"extra_large\",\n  \"team_size\": 2,\n  \"urgency\": \"normal\",\n  \"has_integrations\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/budget/estimate",
+              "host": ["{{base_url}}"],
+              "path": ["api", "budget", "estimate"]
+            },
+            "description": "Test error handling with invalid scope"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Forms API",
+      "item": [
+        {
+          "name": "Submit Form - Web Development",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"project_type\": \"website\",\n  \"description\": \"We need a modern e-commerce website\",\n  \"complexity\": \"complex\",\n  \"requirements_status\": \"defined\",\n  \"timeline\": \"urgent\",\n  \"notes\": \"Budget is flexible, quality is important\",\n  \"has_integrations\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/forms/submissions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "forms", "submissions"]
+            },
+            "description": "Submit form for web development project"
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Form - Mobile App",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Smith\",\n  \"email\": \"jane@example.com\",\n  \"project_type\": \"mobile_application\",\n  \"description\": \"iOS and Android app for fitness tracking\",\n  \"complexity\": \"moderate\",\n  \"requirements_status\": \"partially_defined\",\n  \"timeline\": \"normal\",\n  \"notes\": \"Need MVP in 3 months\",\n  \"has_integrations\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/forms/submissions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "forms", "submissions"]
+            },
+            "description": "Submit form for mobile app project"
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Form - Data Pipeline",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Wilson\",\n  \"email\": \"bob@example.com\",\n  \"project_type\": \"data_analytics\",\n  \"description\": \"Build ETL pipeline for data warehouse\",\n  \"complexity\": \"simple\",\n  \"requirements_status\": \"defined\",\n  \"timeline\": \"normal\",\n  \"notes\": \"Standard SQL database integration\",\n  \"has_integrations\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/forms/submissions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "forms", "submissions"]
+            },
+            "description": "Submit form for data pipeline project"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Form Submission",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/forms/submissions/{{submission_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "forms", "submissions", "{{submission_id}}"]
+            },
+            "description": "Retrieve a specific form submission by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "List Form Submissions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/forms/submissions?page=1&page_size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "forms", "submissions"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "List all form submissions with pagination"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "submission_id",
+      "value": "replace_with_actual_id",
+      "type": "string"
+    }
+  ]
+}

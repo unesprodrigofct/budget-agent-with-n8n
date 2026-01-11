@@ -1,0 +1,19 @@
+-- ============================================================================
+-- Database Schema Migrations
+-- ============================================================================
+-- Budget Agent with n8n - Database Migration System
+--
+-- This file documents the migration versioning strategy and conventions
+-- used throughout the project.
+--
+-- MIGRATION NAMING CONVENTION:
+-- NNN_description_of_change.sql
+--   where NNN is a zero-padded sequential number (001, 002, 003, etc.)
+--
+-- BEST PRACTICES:
+-- 1. Each migration should be idempotent (safe to run multiple times)
+-- 2. Use IF NOT EXISTS / IF EXISTS for DDL operations
+-- 3. Include descriptive comments at the top of each migration
+-- 4. Keep migrations focused and single-purpose
+-- 5. Never alter or drop existing migrations - create new ones instead
+-- ============================================================================
