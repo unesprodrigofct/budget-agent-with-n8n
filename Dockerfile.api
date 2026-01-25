@@ -1,0 +1,61 @@
+# Build stage
+FROM golang:1.21-bullseye AS builder
+
+WORKDIR /app
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    gcc \
+    sqlite3 \
+    libsqlite3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy go mod files
+COPY apis/go.mod apis/go.sum* ./
+
+# Download dependencies
+RUN go mod download || true
+
+# Copy source code
+COPY apis/ .
+
+# Build the application
+RUN CGO_ENABLED=1 GOOS=linux go build -o budget-api -a -installsuffix cgo .
+
+# Final stage
+FROM debian:bookworm-slim
+
+WORKDIR /app
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    wget \
+    sqlite3 \
+    libsqlite3-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy binary from builder
+COPY --from=builder /app/budget-api /app/budget-api
+
+# Copy migrations
+COPY apis/migrations /app/migrations
+
+RUN chmod +x /app/budget-api
+
+# Expose port
+EXPOSE 8000
+
+# Environment variables
+ENV PORT=8000
+ENV ENV=production
+ENV DATABASE_URL=sqlite:budget.db
+ENV LOG_LEVEL=info
+
+# Health check
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=5 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:8000/health || exit 1
+
+# Run the application
+CMD ["/app/budget-api"]

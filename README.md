@@ -1,328 +1,490 @@
-# N8N with Agent Framework
+# Budget Agent with N8N
 
-A clean, modular N8N setup integrated with an AI agent framework for code quality, security, observability, traceability, refactoring, and performance optimization.
+Budget estimation system integrated with N8N for form automation, budget calculation, and email notification workflow.
 
-## 🎯 Purpose
+## System Architecture
+
+```
+User/Client
+    |
+    v
++-------------------+
+|  N8N Form Trigger |
+|   (Collect form   |
+|   submission)     |
++--------+----------+
+         |
+         v
++-----------------------+
+| Transform Form Data   |
+| (Remap labels to     |
+| expected field names)|
++---------+------------+
+          |
+          v
++---------------------------+
+| API: POST /api/forms/     |
+| submissions              |
+| (Save form to database)  |
++----------+----------------+
+           |
+           v
++---------------------------+
+| API: POST /api/budget/    |
+| save                      |
+| (Calculate + save budget) |
++----------+----------------+
+           |
+           v
++---------------------------+
+| Extract Final Budget Data |
+| (ID, amount, type)        |
++----------+----------------+
+           |
+           v
++---------------------------+
+| Send Email with Budget    |
+| (Gmail SMTP delivery)     |
++----------+----------------+
+           |
+           v
++---------------------------+
+| Display Success Page      |
++---------------------------+
+```
+
+## Purpose
 
 This project provides:
 
-1. **N8N Automation Platform**: Workflow orchestration and automation
-2. **Agent Framework**: Specialized LLM agents for different concerns
-3. **Clean Architecture**: Minimal, focused project structure
-4. **Production Ready**: Security, observability, and compliance built-in
+1. **Budget Calculation API**: REST API to calculate project budgets based on scope, complexity, urgency, and integrations
+2. **Form Automation**: N8N workflow with native form trigger for collecting project details
+3. **Data Persistence**: SQLite database storing form submissions and budget estimations
+4. **Email Delivery**: Automated email notifications with budget estimates via Gmail SMTP
+5. **Business Logic**: Configurable pricing rules and project type classifications
 
-## ✨ Key Components
+## Components
 
-### N8N Services
-- **n8n**: Workflow automation platform (port 5678)
-- **ollama**: Local LLM for AI capabilities (port 11434)
+### Go API (Port 8000)
 
-### Agent Framework (`.agents/`)
+REST API for managing budgets and form submissions.
 
-5 **Python Agents**:
-- 🔍 **Code Review** - PEP 8, SOLID, design patterns
-- 📊 **Observability** - Logs, metrics, traces, monitoring
-- 📍 **Traceability** - Distributed tracing, audit trails, compliance
-- ♻️ **Refactor** - Technical debt, code improvement
-- 🔒 **Security Audit** - Vulnerabilities, threats, OWASP Top 10
+**Endpoints:**
 
-5 **Go Agents**:
-- 🔍 **Code Review** - Go idioms, concurrency, interfaces
-- 📊 **Observability** - slog, Prometheus, OpenTelemetry
-- 📍 **Traceability** - Trace propagation, correlation IDs
-- ♻️ **Refactor** - Go patterns, package design
-- ⚡ **Performance** - pprof, benchmarking, optimization
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/health` | Health check |
+| POST | `/api/forms/submissions` | Save form submission |
+| GET | `/api/forms/submissions/:id` | Get submission by ID |
+| GET | `/api/forms/submissions` | List submissions (paginated) |
+| POST | `/api/budget/estimate` | Calculate budget (no save) |
+| POST | `/api/budget/save` | Calculate and save budget |
 
-## 🚀 Quick Start
+**Directory Structure:**
+```
+apis/
+├── main.go                 (API entrypoint)
+├── go.mod / go.sum        (Dependencies)
+├── Dockerfile.api
+├── api/
+│   ├── budget/            (Budget calculation and persistence)
+│   │   ├── handler.go
+│   │   ├── service.go
+│   │   ├── repository.go
+│   │   └── models.go
+│   ├── forms/             (Form submission management)
+│   │   ├── handler.go
+│   │   ├── service.go
+│   │   ├── repository.go
+│   │   ├── transformer.go
+│   │   └── models.go
+│   ├── config/            (Pricing and form configuration)
+│   ├── routes/            (Route registration)
+│   ├── shared/            (Logger, middleware, database)
+│   └── migrations/        (SQL migrations)
+```
 
-### 1. Start Services
+### N8N (Port 5678)
+
+Workflow automation platform.
+
+**Workflow:** `n8n/workflows/budget-estimation-workflow-complete.json`
+
+Workflow nodes:
+1. Budget Estimation Form (Trigger)
+2. Transform Form Data (Set node)
+3. Save Form to Database (HTTP POST)
+4. Calculate Budget with Rules (HTTP POST)
+5. Extract Final Data (Set node)
+6. Send Email (Email node)
+7. Success Response (End page)
+
+### SQLite Database
+
+Three tables:
+
+**form_submissions**
+```
+id (UUID)
+form_data (JSON)
+created_at (timestamp)
+```
+
+**budget_estimations**
+```
+id (UUID)
+project_type (string)
+project_scope (string)
+team_size (int)
+urgency (string)
+has_integrations (bool)
+estimated_budget (float)
+created_at (timestamp)
+```
+
+**chat_logs**
+```
+(For future conversation tracking)
+```
+
+## Installation
+
+### Prerequisites
+
+- Docker and Docker Compose
+- Port 8000 available (API)
+- Port 5678 available (N8N)
+- Gmail App Password (for email delivery)
+
+### Setup Steps
+
 ```bash
-bash iniciar-n8n.sh
-```
-
-### 2. Access N8N
-```
-http://localhost:5678
-Credentials: admin / admin
-```
-
-### 3. Use Agents
-See `.agents/README.md` for detailed agent usage
-
-### 4. Example Workflows
-Check `n8n/workflows/` for example automation workflows
-
-# N8N with Agent Framework
-
-A clean, modular N8N setup integrated with an AI agent framework for code quality, security, observability, traceability, refactoring, and performance optimization.
-
-## 🎯 Purpose
-
-This project provides:
-
-1. **N8N Automation Platform**: Workflow orchestration and automation
-2. **Agent Framework**: Specialized LLM agents for different concerns
-3. **Clean Architecture**: Minimal, focused project structure
-4. **Production Ready**: Security, observability, and compliance built-in
-
-## ✨ Key Components
-
-### N8N Services
-- **n8n**: Workflow automation platform (port 5678)
-- **ollama**: Local LLM for AI capabilities (port 11434)
-
-### Agent Framework (`.agents/`)
-
-**5 Python Agents:**
-- 🔍 **Code Review** - PEP 8, SOLID, design patterns, security best practices
-- 📊 **Observability** - Logs, metrics, traces, health checks, monitoring
-- 📍 **Traceability** - Distributed tracing, audit trails, compliance (GDPR, HIPAA, PCI)
-- ♻️ **Refactor** - Technical debt management, code improvement, architecture
-- 🔒 **Security Audit** - Vulnerability assessment, threat modeling, OWASP Top 10
-
-**5 Go Agents:**
-- 🔍 **Code Review** - Go idioms, concurrency patterns, error handling
-- 📊 **Observability** - slog, Prometheus metrics, OpenTelemetry
-- 📍 **Traceability** - Trace context propagation, correlation IDs, audit logging
-- ♻️ **Refactor** - Go patterns, package design, idioms
-- ⚡ **Performance** - pprof profiling, benchmarking, memory optimization
-
-Each agent includes:
-- `rules.md` - Detailed role definition and assessment framework
-- `README.md` - Practical usage guide and examples
-
-## 🚀 Quick Start
-
-### 1. Start Services
-
-```bash
-# Navigate to project
+# Clone and navigate
 cd /home/rsilva/projects/budget-agent-with-n8n
 
-# Start N8N and Ollama
-bash iniciar-n8n.sh
+# Configure Gmail credentials in docker-compose.yml
+# SMTP_USER=your-email@gmail.com
+# SMTP_PASS=your-app-password-16-chars
 ```
 
-### 2. Access N8N
+### Start Services
+
+```bash
+# Build and start all containers
+docker-compose up -d --build
+
+# Or start without rebuild
+docker-compose up -d
+
+# Check status
+docker-compose ps
+```
+
+### Access Services
+
+- N8N: http://localhost:5678 (admin / admin)
+- API: http://localhost:8000
+- Health: curl http://localhost:8000/health
+
+### Import Workflow
+
+1. Open N8N at http://localhost:5678
+2. Create new workflow
+3. Import: `n8n/workflows/budget-estimation-workflow-complete.json`
+4. Configure Gmail SMTP credentials
+5. Activate workflow (blue toggle)
+
+## Project Types (Form)
+
+The form offers these project type options:
+
+- Internal tool
+- Automation
+- Data pipeline
+- AI application
+- Dashboard
+
+**Complexity Levels:**
+- Very simple
+- Simple
+- Medium
+- Complex
+- Very Complex
+
+**Timeline Options:**
+- ASAP
+- 1-2 Weeks
+- 1 Month
+- 1-3 Months
+- More than 3 Months
+
+**Requirements Status:**
+- Yes
+- Partially
+- No, I need help defining them
+
+## Data Flow Details
+
+### Step 1: User Fills Form
+
+User accesses the N8N form and submits:
+- Name
+- Email
+- Project type
+- Description
+- Complexity level
+- Requirements status
+- Desired timeline
+- Additional notes
+- Integration requirements (Yes/No)
+
+### Step 2: N8N Transforms Data
+
+The workflow transforms form data from format:
+```json
+{
+  "What is your name": "John Doe",
+  "What is your email address": "john@example.com",
+  ...
+}
+```
+
+To API format:
+```json
+{
+  "What is your name": "John Doe",
+  "What is your email address": "john@example.com",
+  "What type of project": "Internal tool",
+  ...
+  "has_integrations": true
+}
+```
+
+### Step 3: API Saves Form
+
+Endpoint: `POST /api/forms/submissions`
+
+The API:
+1. Validates received data
+2. Transforms form values to internal codes
+3. Saves to `form_submissions` table
+4. Returns submission ID
+
+### Step 4: API Calculates and Saves Budget
+
+Endpoint: `POST /api/budget/save`
+
+The API:
+1. Receives project data
+2. Applies pricing rules (base + adjustments)
+3. Calculates final budget
+4. Saves to `budget_estimations` with UUID
+5. Returns budget ID and estimated amount
+
+**Price Calculation:**
+```
+Final Price = Base Price + Scope Adjustment + Urgency Fee + Integration Fee
+
+Base Price (by type):
+  - Internal tool: $12,000
+  - Automation: $8,000
+  - Data pipeline: $10,000
+  - AI application: $20,000
+  - Dashboard: $12,000
+
+Scope Adjustment (multiplier):
+  - Small: +0%
+  - Medium: +0%
+  - Large: +25%
+
+Urgency Fee:
+  - Low: +$0
+  - Normal: +$1,500
+  - High: +$3,900
+
+Integration Fee:
+  - No integrations: +$0
+  - With integrations: +$1,000
+```
+
+### Step 5: N8N Extracts and Sends Email
+
+N8N:
+1. Extracts budget ID, amount, type, etc.
+2. Prepares HTML email template
+3. Sends via Gmail SMTP
+4. Displays success page in form
+
+### Step 6: Client Receives Email
+
+Client receives email with:
+- Estimated budget
+- Project type
+- Submission ID
+- Disclaimer that this is initial estimate
+- Contact information for discussion
+
+## Environment Variables
+
+**docker-compose.yml:**
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-16-char-app-password
+SMTP_FROM=your-email@gmail.com
+```
+
+## Manual Testing
+
+### 1. Test API Directly
+
+```bash
+# Health check
+curl http://localhost:8000/health
+
+# Calculate budget (no save)
+curl -X POST http://localhost:8000/api/budget/estimate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "project_type": "web_app",
+    "project_scope": "medium",
+    "team_size": 3,
+    "urgency": "high",
+    "has_integrations": true
+  }'
+
+# Save budget
+curl -X POST http://localhost:8000/api/budget/save \
+  -H "Content-Type: application/json" \
+  -d '{
+    "project_type": "web_app",
+    "project_scope": "medium",
+    "team_size": 3,
+    "urgency": "high",
+    "has_integrations": true
+  }'
+```
+
+### 2. Test via N8N
+
+1. Open N8N
+2. Activate workflow (blue toggle)
+3. Click form link
+4. Fill and submit data
+5. Check email inbox
+
+### 3. Check Database
+
+```bash
+# Enter container
+docker exec -it budget-api sqlite3 /app/data/budget.db
+
+# List form submissions
+SELECT * FROM form_submissions;
+
+# List saved budgets
+SELECT * FROM budget_estimations;
+```
+
+## Troubleshooting
+
+**Issue: Failed to connect to API**
+- Check if API is running: `docker-compose ps`
+- View logs: `docker logs budget-api`
+
+**Issue: Email not sent**
+- Verify SMTP credentials in docker-compose.yml
+- Check if Gmail App Password is correct (16 characters)
+- May need to enable "Less secure apps" in Gmail
+
+**Issue: Form validation fails**
+- Open browser console (F12)
+- Check N8N logs
+
+**Issue: Budget calculation incorrect**
+- Check pricing file: `apis/config/pricing.yaml`
+- Verify type mapping: `apis/config/forms.yaml`
+
+## Documentation
+
+- API Documentation: `docs/APIs.md`
+- Database Architecture: `docs/DATABASE_ARCHITECTURE.md`
+- N8N Setup: `n8n/README.md`
+- Code Fixes Roadmap: `ROADMAP_CODE_FIXES.md`
+- Testing Guide: `docs/TESTING_DOCUMENTATION_INDEX.md`
+
+## Directory Structure
 
 ```
-http://localhost:5678
-Default: admin / admin
-```
-
-### 3. Use Agents
-
-See `.agents/README.md` for comprehensive agent framework documentation.
-
-### 4. Example Workflows
-
-See `n8n/workflows/` for example automation workflows.
-
-## 📁 Project Structure
-
-```
-.
-├── .agents/                    # Agent Framework
-│   ├── README.md              # Agent framework overview
-│   ├── python/
-│   │   ├── code_review/       # Code quality review agent
-│   │   ├── observability/     # Monitoring & visibility agent
-│   │   ├── traceability/      # Tracing & audit agent
-│   │   ├── refactor/          # Code improvement agent
-│   │   └── security_audit/    # Security assessment agent
-│   └── go/
-│       ├── code_review/       # Go-specific code review
-│       ├── observability/     # Go observability guide
-│       ├── traceability/      # Go tracing guide
-│       ├── refactor/          # Go refactoring guide
-│       └── performance/       # Go performance optimization
-├── n8n/
-│   ├── workflows/             # N8N workflow definitions
-│   └── README.md              # N8N setup guide
-├── src/                       # Python source (minimal)
-│   ├── main.py
-│   ├── config/
-│   ├── services/
+budget-agent-with-n8n/
+├── apis/                        (Go API)
+│   ├── main.go
+│   ├── go.mod
+│   ├── Dockerfile.api
 │   ├── api/
-│   ├── models/
-│   ├── utils/
-│   └── ...
-├── forms/                     # HTML forms
-│   └── index.html
-├── data/                      # Data files and database
-├── docker-compose.yml         # Docker configuration
-├── iniciar-n8n.sh            # Startup script
-├── pyproject.toml            # Python project config
-├── requirements.txt          # Python dependencies
-└── README.md                 # This file
+│   │   ├── budget/
+│   │   ├── forms/
+│   │   ├── config/
+│   │   ├── routes/
+│   │   ├── shared/
+│   │   └── migrations/
+│   └── config/
+│       ├── pricing.yaml        (Pricing rules)
+│       └── forms.yaml          (Form configuration)
+│
+├── n8n/                         (Workflows)
+│   ├── workflows/
+│   │   ├── budget-estimation-workflow-complete.json
+│   │   └── README.md
+│   └── README.md
+│
+├── docker-compose.yml           (Container orchestration)
+├── Dockerfile                   (N8N image)
+├── Dockerfile.api              (Go API image)
+│
+├── email-template.html         (Email template)
+├── form.html                   (Form HTML)
+│
+├── README.md                   (This file)
+├── ROADMAP_CODE_FIXES.md       (Quality improvements roadmap)
+├── postman_collection.json     (Postman tests)
+└── requirements.txt            (Python dependencies)
 ```
 
-## 🔄 How Agents Work
+## Code Standards
 
-### Using with LLMs
+When modifying code:
 
-Each agent has a `rules.md` file with a detailed role definition:
+1. Follow Go best practices from `.agents/go/code_review/rules.md`
+2. No emojis in code or technical documentation
+3. Comments in English
+4. Test manually before commit
+5. Update ROADMAP_CODE_FIXES.md if applicable
 
-```
-SYSTEM PROMPT:
-[Content from .agents/python/code_review/rules.md]
+## Current Status
 
-USER QUERY:
-Review this code: [code snippet]
-```
+Date: January 25, 2026
 
-### N8N Integration
+Implemented:
+- Go API with budget calculation and form endpoints
+- SQLite database with 3 tables
+- Complete N8N workflow with form trigger
+- Email template and SMTP configuration
+- Type conversion handling (BooleanOrString)
+- Code review and quality roadmap
 
-Create workflows that invoke agents:
+Pending:
+- Unit tests
+- Integration tests
+- OpenAPI/Swagger documentation
+- CI/CD pipeline
 
-```
-1. Trigger (PR opened, scheduled, etc.)
-   ↓
-2. Load agent rules from .agents/[language]/[agent]/rules.md
-   ↓
-3. Send to LLM with code/config as user message
-   ↓
-4. Process response and take action (post comment, create issue, etc.)
-```
+## Support
 
-### Example: Automated Code Review on PR
+For issues, check:
+- Container logs: `docker logs [service-name]`
+- API documentation: `docs/APIs.md`
+- Database schema: `docs/DATABASE_ARCHITECTURE.md`
+- Workflow setup: `n8n/README.md`
 
-```
-Pull Request Created
-→ GitHub Trigger
-→ Get PR Code
-→ Load Python Code Review Rules
-→ Call OpenAI API with rules + code
-→ Post review as PR comment
-→ Set status: Request Changes (if critical issues)
-```
-
-## 📊 Agent Assessment Framework
-
-All agents use consistent severity levels:
-
-| Level | Symbol | Definition | Timeline |
-|-------|--------|-----------|----------|
-| CRITICAL | 🔴 | Must fix immediately | Now |
-| MAJOR | 🟡 | Should fix soon | This sprint |
-| MINOR | 🟢 | Nice to have | Backlog |
-
-## 🎯 Common Use Cases
-
-### Code Review
-```
-→ Automated PR analysis
-→ Security vulnerability detection
-→ Performance issue identification
-→ Design pattern suggestions
-```
-
-### Observability
-```
-→ Design observability for new services
-→ Audit existing monitoring
-→ Plan observability improvements
-```
-
-### Traceability
-```
-→ Design distributed tracing
-→ Audit compliance requirements
-→ Plan trace instrumentation
-```
-
-### Refactoring
-```
-→ Identify technical debt
-→ Plan refactoring initiatives
-→ Assess refactoring impact
-```
-
-### Security
-```
-→ Security code review
-→ Vulnerability assessment
-→ Compliance verification
-→ Threat modeling
-```
-
-## 🔧 Configuration
-
-### N8N Setup
-
-Credentials in `n8n_data/` volume (persisted across restarts).
-
-### LLM Selection
-
-Current: Ollama (local)
-
-Alternative options:
-- OpenAI API
-- Anthropic Claude
-- Google Vertex AI
-- Hugging Face Inference
-
-### Custom Agents
-
-To add new agents:
-
-1. Create directory: `.agents/[language]/[agent_name]/`
-2. Add `rules.md` with role definition
-3. Add `README.md` with practical guide
-4. Document assessment criteria
-5. Include examples
-
-## 📚 Documentation
-
-- **Agent Framework**: [`.agents/README.md`](.agents/README.md)
-- **N8N Setup**: [`n8n/README.md`](n8n/README.md)
-- **Python Agents**: See `.agents/python/[agent]/README.md`
-- **Go Agents**: See `.agents/go/[agent]/README.md`
-
-## 🔐 Security Considerations
-
-For production:
-
-- [ ] Use HTTPS for N8N
-- [ ] Configure authentication
-- [ ] Secure API credentials
-- [ ] Enable audit logging
-- [ ] Setup monitoring/alerting
-- [ ] Regular backups
-- [ ] Update dependencies regularly
-
-## 🚀 Next Steps
-
-1. **Explore agents**: Read `.agents/README.md`
-2. **Create workflows**: Use `n8n/workflows/` as templates
-3. **Customize agents**: Adapt `rules.md` for your needs
-4. **Test integration**: Run example workflows
-5. **Deploy**: Follow N8N deployment guides
-
-## 🔗 Resources
-
-- **N8N Docs**: https://docs.n8n.io
-- **Agent Framework**: [`.agents/README.md`](.agents/README.md)
-- **OWASP Top 10**: https://owasp.org/Top10/
-- **NIST Cybersecurity**: https://www.nist.gov/cyberframework
-- **OpenTelemetry**: https://opentelemetry.io
-
-## 📝 License
-
-See `LICENSE` file.
-
-## 🎓 Quick Links
-
-- [Agent Framework Overview](.agents/README.md)
-- [Python Code Review Agent](.agents/python/code_review/rules.md)
-- [Go Performance Agent](.agents/go/performance/rules.md)
-- [Security Audit Agent](.agents/python/security_audit/rules.md)
-- [N8N Workflows](n8n/workflows/)
-
----
-
-**Built with N8N and LLM-powered agents for enterprise-grade code quality and compliance.**
-
----
-
-**Start now!** Read `QUICK_START.md` to get started in 5 minutes.

@@ -25,6 +25,7 @@ wheels/
 
 # Environment
 .env
+.env.local
 .venv
 
 # IDE
@@ -44,9 +45,48 @@ n8n_data/
 # Testing
 .pytest_cache/
 .coverage
+.coverage.*
+.cache
 htmlcov/
+nosetests.xml
+
+# Database files
+*.sqlite3
+*.db
+*.sqlite
+*.bak
+*.backup
+*.old
+*.orig
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Data directories
+/data/
+/apis/data/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Postman environment (has credentials)
+*.postman_environment.json
+
+# SSL/TLS certificates and keys
+*.pem
+*.key
+*.crt
+*.cert
+
+# Docker overrides
+docker-compose.override.yml
 
 # OS
 .DS_Store
 Thumbs.db
 node_modules
+
+

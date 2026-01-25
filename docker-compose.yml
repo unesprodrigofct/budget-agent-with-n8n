@@ -1,5 +1,29 @@
-
 services:
+  # Go Budget API
+  budget-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: budget-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - ENV=development
+      - DATABASE_URL=sqlite:budget.db
+      - LOG_LEVEL=debug
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - budget-network
+
+  # Ollama for local LLM
   ollama:
     image: ollama/ollama:latest
     container_name: budget-agent-ollama
@@ -8,14 +32,10 @@ services:
       - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
-  
+    networks:
+      - budget-network
+
+  # n8n Orchestration
   n8n:
     image: n8nio/n8n
     container_name: budget-agent-n8n
@@ -29,17 +49,28 @@ services:
       - N8N_HOST=localhost
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
+      - N8N_SMTP_HOST=smtp.gmail.com
+      - N8N_SMTP_PORT=587
+      - N8N_SMTP_USER=REMOVED_EMAIL
+      - N8N_SMTP_PASS=REMOVED_CREDENTIAL
+      - N8N_SMTP_SENDER=REMOVED_EMAIL
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n/workflows:/data/workflows
     depends_on:
-      - ollama
-  
+      budget-api:
+        condition: service_started
+      ollama:
+        condition: service_started
+    networks:
+      - budget-network
+
+  # Legacy Python API (if needed)
   api:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: budget-agent-api
+    container_name: budget-agent-api-legacy
     restart: unless-stopped
     ports:
       - "5000:5000"
@@ -56,3 +87,7 @@ services:
 volumes:
   n8n_data:
   ollama_data:
+
+networks:
+  budget-network:
+    driver: bridge

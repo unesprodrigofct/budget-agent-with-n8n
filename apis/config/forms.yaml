@@ -1,0 +1,94 @@
+# Form configuration and mappings
+
+form_fields:
+  name:
+    label: "What is your name"
+    type: "text"
+    required: true
+  
+  email:
+    label: "What is your email address"
+    type: "email"
+    required: true
+  
+  project_type:
+    label: "What type of project do you want to build"
+    type: "dropdown"
+    required: true
+    options:
+      - "Internal tool"
+      - "Automation"
+      - "Data pipeline"
+      - "AI application"
+      - "Dashboard"
+  
+  complexity:
+    label: "How complex is the project"
+    type: "dropdown"
+    required: true
+    options:
+      - "Very simple"
+      - "Simple"
+      - "Medium"
+      - "Complex"
+      - "Very Complex"
+  
+  requirements:
+    label: "Do you already have clear requirements defined"
+    type: "dropdown"
+    required: true
+    options:
+      - "Yes"
+      - "Partially"
+      - "No, I need help defining them"
+  
+  timeline:
+    label: "Desired timeline for delivery"
+    type: "dropdown"
+    required: true
+    options:
+      - "ASAP"
+      - "1-2 Weeks"
+      - "1 Month"
+      - "1-3 Months"
+      - "More than 3 Months"
+  
+  integrations:
+    label: "Will this project need integrations with other systems?"
+    type: "dropdown"
+    required: true
+    options:
+      - "Yes"
+      - "No"
+  
+  notes:
+    label: "Any additional notes or constraints"
+    type: "text"
+    required: true
+
+# Mappings from form values to API values
+mappings:
+  project_type:
+    "Internal tool": "web_app"
+    "Automation": "automation"
+    "Data pipeline": "data_project"
+    "AI application": "ai_app"
+    "Dashboard": "web_app"
+  
+  complexity:
+    "Very simple": "small"
+    "Simple": "small"
+    "Medium": "medium"
+    "Complex": "large"
+    "Very Complex": "large"
+  
+  timeline:
+    "ASAP": "high"
+    "1-2 Weeks": "high"
+    "1 Month": "normal"
+    "1-3 Months": "low"
+    "More than 3 Months": "low"
+  
+  integrations:
+    "Yes": true
+    "No": false

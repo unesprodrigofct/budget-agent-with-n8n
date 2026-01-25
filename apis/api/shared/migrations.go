@@ -108,7 +108,7 @@ func executeMigration(db *sql.DB, filePath string) error {
 
 	// Skip documentation files (00_*.sql)
 	if strings.HasPrefix(fileName, "00_") {
-		fmt.Printf("⊘ Skipping documentation: %s\n", fileName)
+		fmt.Fprintf(os.Stderr, "DEBUG: Skipping documentation file: %s\n", fileName)
 		return nil
 	}
 
@@ -120,7 +120,7 @@ func executeMigration(db *sql.DB, filePath string) error {
 	}
 
 	if migrationCount > 0 {
-		fmt.Printf("→ Already executed: %s\n", fileName)
+		fmt.Fprintf(os.Stderr, "DEBUG: Migration already executed: %s\n", fileName)
 		return nil
 	}
 
@@ -130,24 +130,36 @@ func executeMigration(db *sql.DB, filePath string) error {
 		return fmt.Errorf("failed to read migration file %s: %w", filePath, err)
 	}
 
-	// Split statements by semicolon and execute each one
-	// This allows multiple SQL statements per migration file
-	statements := strings.Split(string(content), ";")
-	for _, stmt := range statements {
+	sqlContent := string(content)
+	fmt.Fprintf(os.Stderr, "DEBUG: Processing migration file %s, size=%d bytes\n", fileName, len(sqlContent))
+
+	// Remove comments and split statements by semicolon
+	sql := removeComments(sqlContent)
+	fmt.Fprintf(os.Stderr, "DEBUG: After comment removal, size=%d bytes\n", len(sql))
+	
+	statements := strings.Split(sql, ";")
+	fmt.Fprintf(os.Stderr, "DEBUG: Parsed %d SQL statements\n", len(statements))
+	
+	for i, stmt := range statements {
 		stmt = strings.TrimSpace(stmt)
 		if stmt == "" {
 			continue
 		}
 
-		// Skip SQL comments
-		if strings.HasPrefix(stmt, "--") {
-			continue
+		stmtPreview := stmt
+		if len(stmtPreview) > 80 {
+			stmtPreview = stmtPreview[:80]
 		}
+		fmt.Fprintf(os.Stderr, "DEBUG: Statement %d: %s\n", i, stmtPreview)
 
 		// Execute the statement
-		if _, err := db.Exec(stmt); err != nil {
-			return fmt.Errorf("failed to execute migration %s: %w", fileName, err)
+		result, err := db.Exec(stmt)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "DEBUG: ERROR at statement %d: %v\n", i, err)
+			return fmt.Errorf("failed to execute migration %s at statement %d: %w", fileName, i, err)
 		}
+		rowsAffected, _ := result.RowsAffected()
+		fmt.Fprintf(os.Stderr, "DEBUG: Statement %d executed (rows affected: %d)\n", i, rowsAffected)
 	}
 
 	// Record migration as executed in the tracking table
@@ -159,4 +171,65 @@ func executeMigration(db *sql.DB, filePath string) error {
 
 	fmt.Printf("✓ Migration executed: %s\n", fileName)
 	return nil
+}
+
+// removeComments removes SQL comments from the input string.
+// Handles both line comments (--) and block comments (/* */).
+func removeComments(sql string) string {
+	var result strings.Builder
+	lines := strings.Split(sql, "\n")
+	inBlockComment := false
+
+	for _, line := range lines {
+		processedLine := ""
+		
+		for i := 0; i < len(line); i++ {
+			// Check for block comment start
+			if !inBlockComment && i < len(line)-1 && line[i:i+2] == "/*" {
+				inBlockComment = true
+				i++ // Skip next character
+				continue
+			}
+			
+			// Check for block comment end
+			if inBlockComment && i < len(line)-1 && line[i:i+2] == "*/" {
+				inBlockComment = false
+				i++ // Skip next character
+				continue
+			}
+			
+			// Check for line comment (only if at start of line after trimming whitespace)
+			if !inBlockComment && i < len(line)-1 && line[i:i+2] == "--" {
+				// This is a full-line comment, skip the entire line
+				trimmedLine := strings.TrimSpace(line[:i])
+				if trimmedLine == "" {
+					// Line comment at the beginning, skip entire line
+					processedLine = ""
+					break
+				}
+				// Otherwise keep what we have so far
+				break
+			}
+			
+			// Add character if not in block comment
+			if !inBlockComment {
+				processedLine += string(line[i])
+			}
+		}
+		
+		if strings.TrimSpace(processedLine) != "" {
+			result.WriteString(processedLine)
+			result.WriteString("\n")
+		}
+	}
+	
+	return result.String()
+}
+
+// minInt returns the minimum of two integers
+func minInt(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
